@@ -1,0 +1,569 @@
+:root {
+    --bg-color: #000000;
+    --text-color: #ffffff;
+    --box-bg: #2a2a2a;
+    --box-border: #444;
+    --accent: #4a9eff;
+    --accent-active: #71b4ff;
+    --port-size: 12px;
+    --cable-color: #eee;
+    --cable-active: #fff;
+    --grid-color: rgba(255, 255, 255, 0.1);
+
+    /* Box Colors */
+    --bg-clock: #2a3c55;
+    --bg-note: #2a553c;
+    --bg-rest: #333333;
+    --bg-drum: #552a2a;
+    --bg-shift: #4B0082;
+    --bg-audio: #55552a;
+    --bg-nest: #2a5555;
+    --bg-io: #444;
+}
+
+* {
+    box-sizing: border-box;
+    user-select: none;
+}
+
+body,
+html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    overflow: hidden;
+}
+
+#app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+header {
+    height: 50px;
+    background: #000;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    border-bottom: 1px solid #333;
+    z-index: 100;
+}
+
+.controls button {
+    background: #333;
+    border: 1px solid #555;
+    color: #fff;
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.controls button:hover:not(:disabled) {
+    background: #444;
+}
+
+.controls button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#workspace {
+    flex: 1;
+    position: relative;
+    background-color: var(--bg-color);
+    background-image:
+        linear-gradient(var(--grid-color) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+    background-size: 40px 40px;
+    overflow: hidden;
+}
+
+#cable-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.cable {
+    stroke: var(--cable-color);
+    stroke-width: 2px;
+    fill: none;
+}
+
+/* --- Box Styling --- */
+
+.box {
+    position: absolute;
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: 6px;
+    min-width: 140px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    /* overflow: hidden; -- Removed to prevent clipping if content overflows slightly */
+}
+
+/* Type Colors */
+.box-clock {
+    background: var(--bg-clock);
+    border-color: #4a6fa5;
+}
+
+.box-note {
+    background: var(--bg-note);
+    border-color: #4aa56f;
+}
+
+.box-rest {
+    background: var(--bg-rest);
+    border-color: #666;
+}
+
+.box-drum {
+    background: var(--bg-drum);
+    border-color: #a54a4a;
+}
+
+.box-shift {
+    background: var(--bg-shift);
+    border-color: #8A2BE2;
+}
+
+.box-split {
+    background: #008080;
+    border-color: #00FFFF;
+}
+
+.box-glyph {
+    background: #552a55;
+    border-color: #ff77ff;
+}
+
+.box-touch {
+    background: #333344;
+    border-color: #ff8800;
+}
+
+.box-audio {
+    background: var(--bg-audio);
+    border-color: #a5a54a;
+}
+
+/* audio-out -> audio */
+.box-audio-out {
+    background: var(--bg-audio);
+    border-color: #a5a54a;
+}
+
+.box-texture {
+    background: #4a5555;
+    border-color: #7aa;
+}
+
+.box-nest {
+    background: var(--bg-nest);
+    border-color: #4aa5a5;
+}
+
+.box-clock-in,
+.box-clock-out,
+.box-note-in,
+.box-note-out {
+    background: var(--bg-io);
+    border-color: #777;
+}
+
+.box-header {
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: grab;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #fff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.box-header:active {
+    cursor: grabbing;
+}
+
+.toggle-btn {
+    display: inline-block;
+    transition: transform 0.2s ease;
+    width: 12px;
+    text-align: center;
+}
+
+.delete-btn {
+    cursor: pointer;
+    font-weight: bold;
+    padding: 0 4px;
+    color: #aaa;
+    transition: color 0.2s;
+}
+
+.delete-btn:hover {
+    color: #fff;
+}
+
+.box-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.io-section {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.io-column {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 20px;
+}
+
+.io-column.inputs {
+    align-items: flex-start;
+}
+
+.io-column.outputs {
+    align-items: flex-end;
+}
+
+.params-section {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    max-height: 500px;
+    /* Arbitrary large enough value */
+    opacity: 1;
+}
+
+.params-section.collapsed {
+    max-height: 0;
+    padding: 0 10px;
+    /* Keep horizontal padding if needed or remove: padding: 0; */
+    padding-top: 0;
+    padding-bottom: 0;
+    opacity: 0;
+    border: none;
+    margin: 0;
+}
+
+/* Ports */
+.port-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 18px;
+}
+
+.input-row {
+    flex-direction: row;
+}
+
+.output-row {
+    flex-direction: row;
+}
+
+.port {
+    width: var(--port-size);
+    height: var(--port-size);
+    border-radius: 50%;
+    background: #555;
+    border: 2px solid #222;
+    transition: all 0.1s;
+    cursor: pointer;
+    z-index: 20;
+}
+
+.port.active {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+}
+
+.port-label {
+    font-size: 10px;
+    color: #eee;
+    text-transform: uppercase;
+}
+
+.port.highlight-compatible {
+    box-shadow: 0 0 0 2px #fff;
+    background: #666;
+    transform: scale(1.2);
+}
+
+.box.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.knob {
+    width: 30px;
+    height: 30px;
+    background: #444;
+    border-radius: 50%;
+    margin: 0 auto;
+}
+
+/* Splash Screen */
+#splash-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.5s ease;
+}
+
+#splash-screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.splash-content {
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    padding: 40px;
+    border-radius: 12px;
+    text-align: center;
+    max-width: 500px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.splash-content h1 {
+    font-size: 48px;
+    margin: 0 0 10px 0;
+    color: var(--text-color);
+    letter-spacing: 2px;
+}
+
+.splash-content .subtitle {
+    font-size: 18px;
+    color: var(--accent);
+    margin-bottom: 20px;
+    font-style: italic;
+}
+
+.splash-content .description {
+    font-size: 14px;
+    color: #aaa;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.splash-content .copyleft {
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 30px;
+}
+
+#splash-ok-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    padding: 10px 30px;
+    font-size: 16px;
+    font-weight: bold;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#splash-ok-btn:hover {
+    background: var(--accent-active);
+}
+
+/* Help Modal */
+#help-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    opacity: 1;
+    transition: opacity 0.3s;
+}
+
+#help-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.help-content {
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    border-radius: 8px;
+    width: 600px;
+    max-width: 90vw;
+    height: 80vh;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+}
+
+.help-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(0, 0, 0, 0.2);
+}
+
+.help-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+#help-close-btn {
+    background: transparent;
+    border: none;
+    color: #aaa;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+#help-close-btn:hover {
+    color: #fff;
+}
+
+.help-body {
+    padding: 20px;
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #ccc;
+}
+
+.help-body h3 {
+    color: var(--accent);
+    margin-top: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 5px;
+}
+
+.block-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.block-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 8px;
+    border-radius: 4px;
+}
+
+.block-item .icon {
+    font-size: 16px;
+    margin-right: 8px;
+}
+
+/* Confirm Modal */
+#confirm-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.85);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 3000;
+    opacity: 1;
+    transition: opacity 0.2s;
+}
+
+#confirm-modal.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.confirm-content {
+    background: var(--box-bg);
+    border: 1px solid var(--box-border);
+    padding: 30px;
+    border-radius: 8px;
+    width: 400px;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+}
+
+.confirm-content h3 {
+    margin-top: 0;
+    color: #fff;
+}
+
+.confirm-content p {
+    color: #ccc;
+    margin-bottom: 25px;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+}
+
+.confirm-actions button {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+    background: #444;
+    color: #fff;
+    transition: background 0.2s;
+}
+
+.confirm-actions button:hover {
+    background: #555;
+}
+
+.confirm-actions .danger-btn {
+    background: #a54a4a;
+}
+
+.confirm-actions .danger-btn:hover {
+    background: #c55a5a;
+}
